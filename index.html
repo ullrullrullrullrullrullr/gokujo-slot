@@ -210,7 +210,7 @@ svg.av[data-mood=normal] .f-normal,svg.av[data-mood=happy] .f-happy,svg.av[data-
 #play #ctl{flex:1;min-width:0;flex-direction:column;gap:1.6cqw}
 #play #bets{flex:none}
 #play #spin{flex:1;margin-bottom:1.2cqw}
-#res{min-height:9cqw;background:var(--panel);border-radius:2cqw;padding:1cqw 2.4cqw;font-size:3.2cqw;line-height:1.35;display:flex;flex-direction:column;justify-content:center}
+#res{min-height:7.6cqw;background:var(--panel);border-radius:2cqw;padding:1cqw 2.4cqw;font-size:3.2cqw;line-height:1.35;display:flex;flex-direction:column;justify-content:center}
 #res b{font-size:4.6cqw}
 #res b.plus{color:var(--plus)}#res b.minus{color:var(--minus)}#res b.ment{color:var(--ment)}
 #res .ab{color:var(--gold);font-weight:800;font-size:2.8cqw}
@@ -223,14 +223,11 @@ svg.av[data-mood=normal] .f-normal,svg.av[data-mood=happy] .f-happy,svg.av[data-
 #mv:empty{display:none}
 .mini i.none{background:#3a3470;color:#9d97c9;min-width:var(--mh)}
 .mini svg.av{height:calc(var(--mh)*.92);width:calc(var(--mh)*.77)}.mini svg.av .c{display:none!important}
-#ment .lab{display:flex;justify-content:space-between;align-items:baseline;font-size:3.2cqw;color:var(--dim);white-space:nowrap}
+#ment{display:flex;align-items:center;gap:2cqw}#ment .lab{flex:none;font-size:3.2cqw;color:var(--dim);white-space:nowrap;line-height:1}
 #ment .lab b{color:var(--ment);font-size:4.4cqw}
-#pips{display:flex;gap:.8cqw;margin-top:.4cqw}
+#pips{display:flex;gap:.8cqw;flex:1}
 #low{display:flex;gap:2cqw;align-items:stretch}
-#low #ment{flex:1;min-width:0;display:flex;flex-direction:column;gap:.8cqw}
-#low #settai{margin:0}
-#low #ment{justify-content:center}
-#atk{flex:none;width:44cqw;min-height:13cqw;border:0;border-radius:3cqw;position:relative;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4cqw;padding:1cqw;background:#3a2030;color:#b8a0aa;line-height:1.15}
+#atk{flex:1;min-width:0;min-height:12cqw;border:0;border-radius:3cqw;position:relative;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4cqw;padding:1cqw;background:#3a2030;color:#b8a0aa;line-height:1.15}
 #atk i{position:absolute;left:0;top:0;bottom:0;background:#7a2a45;transition:width .3s}
 #atk b{position:relative;font-size:3.8cqw;font-weight:900;white-space:nowrap}
 #atk small{position:relative;font-size:3.1cqw;font-weight:700;white-space:nowrap}
@@ -277,9 +274,12 @@ svg.av[data-mood=normal] .f-normal,svg.av[data-mood=happy] .f-happy,svg.av[data-
 #stage.final{animation:finalbg .5s infinite alternate}
 @keyframes finalbg{from{box-shadow:inset 0 0 0 0 #e02040}to{box-shadow:inset 0 0 70px 14px #e02040}}
 #stage.final #seatinfo{background:#e02040;color:#fff;font-size:15px;animation:vac .25s infinite alternate}
-#settai{border:0;border-radius:1.6cqw;background:#2c7a55;color:#fff;font-weight:800;font-size:3.1cqw;padding:.6cqw 2cqw;cursor:pointer;margin:0 auto 0 2cqw;white-space:nowrap}
-#tempo{font-style:normal;color:var(--ment);margin-left:1cqw}
-#settai.off{background:#35306a;color:#8b86b5}
+#settai{flex:none;width:38cqw;min-height:12cqw;border:0;border-radius:3cqw;background:#1f8a5a;color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4cqw;padding:1cqw;line-height:1.15;box-shadow:0 1cqw 0 #0f5636;margin-bottom:1cqw}
+#settai b{font-size:3.8cqw;font-weight:900;white-space:nowrap}#settai small{font-size:3.1cqw;font-weight:700;white-space:nowrap}
+#settai:active{transform:translateY(.8cqw);box-shadow:0 .2cqw 0 #0f5636}
+#settai.hot{animation:settai .5s infinite alternate}
+@keyframes settai{to{background:#35d08a;transform:scale(1.03)}}
+#settai.off{background:#2a2750;color:#8b86b5;box-shadow:none;margin-bottom:0}
 #block{cursor:pointer}
 #block .bar{width:60%;height:2.4cqw;background:#0008;border-radius:1.2cqw;overflow:hidden;margin-top:2cqw}
 #block .bar i{display:block;height:100%;background:#b9a7ff}
@@ -381,7 +381,8 @@ svg.av[data-mood=normal] .f-normal,svg.av[data-mood=happy] .f-happy,svg.av[data-
           </div>
         </div>
         <div id="res"></div>
-        <div id="low"><div id="ment"><div class="lab"><span>メンタル <b id="mnum">10</b><i id="tempo" hidden></i></span><button id="settai"></button></div><div id="pips"></div></div><button id="atk"></button></div>
+        <div id="ment"><span class="lab">メンタル <b id="mnum">10</b><i id="tempo" hidden></i></span><div id="pips"></div></div>
+        <div id="low"><button id="settai"></button><button id="atk"></button></div>
         <div id="mv"></div>
         <div id="block"><span id="blockt"></span><small id="blocks"></small><div class="bar"><i id="blockb"></i></div></div>
         <div id="hush"></div>
@@ -588,7 +589,7 @@ function drawPay(){
   const row=(a,b)=>`<div><span>${a}</span><b>${b}</b></div>`;
   $('#pay').innerHTML = row('🍣',yen(lineVal('🍣',me)*m,1)) + row('人の顔',yen(V.other*m,1)) + row('自分の顔',yen(V.self*m,1))
     + row('７',yen(V['7']*m,1)) + row('📰','ネタ+1') + row('💀',yen(lineVal('💀',me)*m*neg))
-    + `<div class="note">横・縦・斜めに3つ並ぶと当たり（8本）<br>2本目は×2、3本目は×3…</div>`;
+    + `<div class="note">2本目は×2、3本目は×3…</div>`;
 }
 function setReels(g){
   document.querySelectorAll('#reels .strip').forEach((st,i)=>{ S.shown[i]=g[i];
@@ -1035,7 +1036,9 @@ function ui(){
   document.querySelectorAll('#bets button').forEach((b,i)=>b.classList.toggle('on',i===S.bet));
   const sp=$('#spin'); sp.className='b'+S.bet+(canSpin(me,S.bet)?'':' off');
   sp.querySelector('small').textContent = me.mental<PARAM.cost[S.bet] ? 'メンタルが足りない' : `メンタル -${PARAM.cost[S.bet]}`;
-  { const sb=$('#settai'), pr=settaiPrice(me); sb.textContent=`🍱 接待 ${yen(pr)} → ♥+${PARAM.settaiGain}`; sb.className=(me.pts>=pr && me.mental<=me.mMax-1 && S.gt>=me.stunUntil)?'':'off';
+  { const sb=$('#settai'), pr=settaiPrice(me), full=me.mental>me.mMax-1, poor=me.pts<pr, stun=S.gt<me.stunUntil, ok=!full&&!poor&&!stun;
+    sb.className = ok ? (me.mental<Math.max(3,PARAM.cost[S.bet]) ? 'hot' : '') : 'off';
+    sb.innerHTML = `<b>🍱 接待で回復</b><small>${stun?'いまは動けない':full?'メンタルは満タン':poor?`お金が足りない（${yen(pr)}）`:`${yen(pr)} → ♥+${PARAM.settaiGain}`}</small>`;
     if(me.mental<2 && me.pts>=pr) tip('settai','メンタルが減ったら「接待」。お金を払うとすぐ回復する'); }
   /* 足を引っ張るボタン：いつも見えていて、押せない理由も書いてある */
   const ab=$('#atk'), prog=me.news?1:Math.min(1,me.neta/netaNeed(me)), rivals=S.players.filter(x=>x!==me).reduce((a,x)=>a+x.news,0);
