@@ -467,6 +467,8 @@ const PARAM = {
   netaNeed: 15,                   // 使ったメンタルが○に達するたびに、ネタが1つ貯まる
   tareEvery: 45,                  // ○秒ごとに、最下位へタレコミ（ネタ+1）
   cpus: 3,
+  /* 特性の数値。【くんちが座れる額】は○万、【ひへいのネタの速さ】は○倍… */
+  trait: { kunchiBoss:600, kunchiHush:.5, maroShield:1, hiheiNeta:1.4, mahoroMax:13, mahoroRegen:1.3, pekochiSushi:3, kirariUp:2, shiwasuPay:2, naaFail:.4, tanakaGrab:.8 },   // CPU同士2000試合で対面勝率が47〜55%に収まる値
 };
 /* 役職。seats があるものは椅子の数が決まっている */
 const RANKS = [
@@ -482,20 +484,23 @@ const BOSS = 6;
 const Q = new URLSearchParams(location.search);
 
 const CH = {
-  kunchi: { n:'くんち', s:'くん', c:'#8e9cc4', tn:'社長の器', td:'社長の椅子に 600万で座れる（ふつうは800万）' },
-  maro:   { n:'まろきち', s:'まろ', c:'#4f9a4a', tn:'監査', td:'社長になるたび、足の引っ張りを1回だけはね返す' },
-  hihei:  { n:'ひへい', s:'ひへ', c:'#e08a5c', tn:'ツッコミ', td:'ネタが貯まるのが1.5倍速い' },
+  kunchi: { n:'くんち', s:'くん', c:'#8e9cc4', tn:'社長の器', td:'社長の椅子に 600万で座れる（ふつうは800万）。社長のあいだ、口止め料が半額' },
+  maro:   { n:'まろきち', s:'まろ', c:'#4f9a4a', tn:'監査', td:'社長のとき、足の引っ張りを1回だけはね返す（1試合に1回）' },
+  hihei:  { n:'ひへい', s:'ひへ', c:'#e08a5c', tn:'ツッコミ', td:'ネタが貯まるのが1.4倍速い' },
   mahoro: { n:'まほろ', s:'まほ', c:'#3fb8c9', tn:'王子', td:'メンタルの上限が13。回復も1.3倍' },
-  pekochi:{ n:'ぺこち', s:'ぺこ', c:'#f3a9c0', tn:'寿司ブォン', td:'🍣の列の額が2倍' },
-  kirari: { n:'キラリ', s:'キラ', c:'#ff6f9c', tn:'キラーン✨', td:'2本以上そろうと倍率が1つ上がる（2本目×3、3本目×4…）' },
-  shiwasu:{ n:'しわす', s:'しわ', c:'#b07cf0', tn:'バリキャリ', td:'給料が3倍' },
+  pekochi:{ n:'ぺこち', s:'ぺこ', c:'#f3a9c0', tn:'寿司ブォン', td:'🍣の列の額が3倍' },
+  kirari: { n:'キラリ', s:'キラ', c:'#ff6f9c', tn:'キラーン✨', td:'2本以上そろうと倍率が2つ上がる（2本目×4、3本目×5…）' },
+  shiwasu:{ n:'しわす', s:'しわ', c:'#b07cf0', tn:'バリキャリ', td:'給料が2倍' },
   seki:   { n:'せき', s:'せき', c:'#e0b030', tn:'お姫様', td:'足の引っ張りが必ず成功する（ガセなし）' },
-  naa:    { n:'なー', s:'なー', c:'#6fa8ec', tn:'美女です。', td:'ドクロの損が半分' },
+  naa:    { n:'なー', s:'なー', c:'#6fa8ec', tn:'美女です。', td:'社長のとき、足を引っ張られても 40% でガセになる（ふつうは20%）' },
   tanaka: { n:'たなかっぱ', s:'たな', c:'#a3183c', tn:'紙の大鎌', td:'転落させたときも口止め料も、8割をぶんどる（ふつうは5割）' },
 };
 /* 特性の数値 */
-const bossNeed = p => p.id==='kunchi' ? 600 : RANKS[6].need;
-const netaNeed = p => p.id==='hihei' ? PARAM.netaNeed/1.5 : PARAM.netaNeed;
+if(Q.get('auto') && Q.get('tp')) Object.assign(PARAM.trait, JSON.parse(Q.get('tp')));   // 試験用：特性の数値を差し替える
+const TR = PARAM.trait;
+const bossNeed = p => p.id==='kunchi' ? TR.kunchiBoss : RANKS[6].need;
+const netaNeed = p => p.id==='hihei' ? PARAM.netaNeed/TR.hiheiNeta : PARAM.netaNeed;
+const grabRate = p => p.id==='tanaka' ? TR.tanakaGrab : PARAM.grabRate;
 
 /* マスの叩き台。{n} はほかのメンバーの名前に置きかわる */
 const SQ_POOL = [
@@ -617,7 +622,7 @@ const LINES = [
   [[0,0],[0,1],[0,2]], [[1,0],[1,1],[1,2]], [[2,0],[2,1],[2,2]],
   [[0,0],[1,1],[2,2]], [[0,2],[1,1],[2,0]],
 ];
-const lineVal = (sym, p) => (PARAM.lineVal[sym] ?? (sym===p.id ? PARAM.lineVal.self : PARAM.lineVal.other)) * (sym==='🍣'&&p.id==='pekochi' ? 2 : sym==='💀'&&p.id==='naa' ? .5 : 1);
+const lineVal = (sym, p) => (PARAM.lineVal[sym] ?? (sym===p.id ? PARAM.lineVal.self : PARAM.lineVal.other)) * (sym==='🍣'&&p.id==='pekochi' ? TR.pekochiSushi : 1);
 function evaluate(g, p){
   const hits=[];
   for(const L of LINES){ const s=g[L[0][0]][L[0][1]]; if(L.every(([c,r])=>g[c][r]===s)) hits.push({sym:s, cells:L, v:lineVal(s,p)}); }
@@ -727,17 +732,18 @@ function fly(from, to, emoji){
 }
 
 /* ===== 開始 ===== */
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 function start(realSec, cfg){
   if(Q.get('dur')) realSec = +Q.get('dur');
   NET.out=[]; NET.q=Promise.resolve(); S.again = cfg ? ()=>hostStart(realSec) : ()=>start(realSec);
   S.speed = PARAM.gameSec/realSec; S.gt=0; S.falls=0; S.tareTick=0; seenTips.clear(); S.bet=0; S.bossTick=0; S.swaps=0; S.hush=0; S.bossP=null; S.flvP=null; S.freezeUntil=0; $('#cut').className=''; S.vacant=0; S.cd=-1; $('#cd').innerHTML=''; $('#stage').classList.remove('final'); S.firstBoss=-1; S.lastOn=false; lanes.clear();
-  const others = Object.keys(CH).filter(i=>i!==pick).sort(()=>Math.random()-.5).slice(0,PARAM.cpus);
+  const others = shuffle(Object.keys(CH).filter(i=>i!==pick)).slice(0,PARAM.cpus);
   const ids = cfg ? cfg.ids : [pick,...others], seat = cfg ? cfg.seat : 0, remote = cfg&&cfg.remote || [];
   S.players = ids.map((id,k)=>({ id, cpu:(k!==seat && !remote.includes(k))||Q.get('auto')==='1', remote:remote.includes(k), seen:performance.now(), pts:0, peak:0, score:0, neta:0, flip:false, mental:PARAM.mentalMax, mMax:PARAM.mentalMax, spins:0,
     rank:0, base:0, maxRank:0, terms:0, bossSec:0, news:0, titles:[], c:{yami:0,max:0,sushi:0,skull:0,jack:0,exposed:0,expose:0}, best:null, worst:null,
     yamiUntil:-1, stunUntil:-1, regenMul:1, regenUntil:-1, busy:false, nextAct:rnd(2,6), free:false, shield:false, hushN:0, hushing:false, mood:'normal', moodUntil:0 }));
   S.me = S.players[seat];
-  S.players.forEach(p=>{ if(p.id==='mahoro'){ p.mMax=13; p.mental=13; } });
+  S.players.forEach(p=>{ if(p.id==='mahoro'){ p.mMax=TR.mahoroMax; p.mental=TR.mahoroMax; } });
   makeDeck(S.players.map(p=>p.id));
   $('#title').style.display='none'; $('#game').style.display='flex'; $('#result').style.display='none';
   $('#pips').innerHTML = '<i><u></u></i>'.repeat(S.me.mMax);
@@ -765,7 +771,7 @@ function updateRanks(){
     p.v.el.dataset.rank=n; p.v.rk.textContent=RANKS[n].n;
     if(n===BOSS){
       p.terms++; S.swaps++; if(S.firstBoss<0) S.firstBoss=Math.round(S.gt);
-      if(p.id==='maro') p.shield=true;
+      if(p.id==='maro' && (p.shieldN||0)<TR.maroShield){ p.shield=true; p.shieldN=(p.shieldN||0)+1; }
       p.hushN=0;
       flash(`👑 ${CH[p.id].n}が社長に就任！`); react(p,'happy','bighop',2500); burst(p,['👑','🎉','✨','💰'],14); feed(p,'社長に就任','plus');
       snd(p,'j',[520,660,780,1040,1320,1560]); tip('iboss','社長になった！ 座っている間が得点。足を引っ張られても、お金があればもみ消せる',p);
@@ -797,10 +803,10 @@ function expose(a, t){
   setTimeout(()=>{
     if(!S.running) return;
     if(S.bossP!==t || t.hushing){ a.news=1; ui(); return; }       // 先にほかの人が倒していたら、ネタは戻る
-    if(a.id!=='seki' && Math.random()<PARAM.exposeFail){
+    if(a.id!=='seki' && Math.random()<(t.id==='naa'?TR.naaFail:PARAM.exposeFail)){
       a.pts-=PARAM.exposeFailLoss; a.stunLen=PARAM.exposeStun/2*(a.cpu?PARAM.cpuRecover:1); a.stunUntil=S.gt+a.stunLen;
       say(a,`<div>ガセネタだった…</div><div class="r minus">${yen(-PARAM.exposeFailLoss)}　謝罪会見</div>`,'news',2600); react(a,'shock','fall',2000); pop(a,yen(-PARAM.exposeFailLoss),'minus');
-      flash(`😵 ${CH[a.id].n}のネタはガセだった。社長は無事`, true); feed(a,`${CH[t.id].n}の足を引っ張ろうとしてガセネタ`,'minus',yen(-PARAM.exposeFailLoss));
+      flash(t.id==='naa' ? `😵 美女なので疑われなかった。${CH[a.id].n}のネタはガセ扱い` : `😵 ${CH[a.id].n}のネタはガセだった。社長は無事`, true); feed(a,`${CH[t.id].n}の足を引っ張ろうとしてガセネタ`,'minus',yen(-PARAM.exposeFailLoss));
       react(t,'happy','hop',1500); snd(a,'b',[150,.5,'sawtooth',.07,.5]); snd(t,'b',[150,.5,'sawtooth',.07,.5]);
       tip('stun','ガセだった。謝罪会見中は、画面を連打すると早く終わる',a);
     } else if(t.shield){
@@ -812,14 +818,14 @@ function expose(a, t){
   },780);
 }
 /* もみ消し：社長は足を引っ張られた瞬間、お金を払えば転落しない。同じ在任中は払うたびに倍 */
-const hushFee = p => PARAM.hushBase * PARAM.hushMul**p.hushN;
+const hushFee = p => PARAM.hushBase * PARAM.hushMul**p.hushN * (p.id==="kunchi" ? TR.kunchiHush : 1);
 function askHush(a, t, head){
   const fee=hushFee(t); t.hushing=true;
   const done = pay => {
     if(!t.hushing) return; t.hushing=false; t.hushCb=null; if(t===S.me) $('#hush').style.display='none'; else if(t.remote) priv(t,{t:'hushEnd'});
     if(!S.running || S.bossP!==t) return;
     if(pay && t.pts>=fee){
-      const got=Math.round(fee*(a.id==='tanaka'?.8:PARAM.grabRate)/10)*10;
+      const got=Math.round(fee*grabRate(a)/10)*10;
       t.pts-=fee; t.hushN++; S.hush++; a.pts+=got;
       setTimeout(()=>{ if(S.running){ pop(a,yen(got,1),'plus'); react(a,'happy','hop',1200); } },500);
       say(t,`<b>🤫 もみ消した</b><div class="r minus">${yen(-fee)}</div>`,'news',2600); pop(t,yen(-fee),'minus'); react(t,'tired','hop',1500); fly(t,a,'💴');
@@ -860,7 +866,7 @@ function cutFx(t, html){
 }
 /* 社長の転落。このゲームで一番の見せ場：画面が一拍止まり、舞台が揺れ、社長が吹っ飛び、お金が流れ込む */
 function topple(a, t, head){
-  const loss=Math.max(0,t.pts-RANKS[1].need), grab=Math.round(loss*(a.id==='tanaka'?.8:PARAM.grabRate)/10)*10;
+  const loss=Math.max(0,t.pts-RANKS[1].need), grab=Math.round(loss*grabRate(a)/10)*10;
   t.pts-=loss; t.base=1; t.peak=t.pts; t.c.exposed++; t.stunLen=PARAM.exposeStun*(t.cpu?PARAM.cpuRecover:1); t.stunUntil=S.gt+t.stunLen;
   S.bossP=null; S.falls=(S.falls||0)+1; a.pts+=grab;
   /* 一拍止める */
@@ -899,8 +905,8 @@ async function resolve(p, bi, g){
   const ev=evaluate(g,p), bet=PARAM.mult[bi], me=p===S.me, human=!p.cpu, notes=[], boss=p.rank===BOSS;
   if(bi===2) p.c.max++; if(ev.neg.length) p.c.skull+=ev.neg.length; if(ev.seven) p.c.jack++;
   /* 給料 */
-  const pay=RANKS[p.rank].pay*bet*(p.id==='shiwasu'?3:1); if(pay){ p.pts+=pay; pop(p,'給料 '+yen(pay,1),'plus sm'); }
-  const kira = p.id==='kirari' && ev.pos.length>=2 ? 1 : 0;   // キラリ：2本以上で倍率が1つ上がる
+  const pay=RANKS[p.rank].pay*bet*(p.id==='shiwasu'?TR.shiwasuPay:1); if(pay){ p.pts+=pay; pop(p,'給料 '+yen(pay,1),'plus sm'); }
+  const kira = p.id==='kirari' && ev.pos.length>=2 ? TR.kirariUp : 0;   // キラリ：2本以上で倍率が上がる
   /* 当たりは安い列から数える。2本目は×2、3本目は×3… */
   const steps=[]; let plus=0, minus=0;
   ev.pos.forEach((h,k)=>{ const v=h.v*bet*(k+1+kira)*(boss?PARAM.bossMult:1); plus+=v; steps.push({cells:h.cells, v, k:k+1+kira}); });
@@ -1115,7 +1121,7 @@ function ui(){
   let cls='', big='', small='';
   if(me===boss){ cls='def'; big=rivals?`狙われている！`:'いまは安全'; small=`もみ消し ${yen(hushFee(me))}　`+(me.pts>=hushFee(me)?'払える':'足りない！'); }
   else if(!boss){ cls='wait'; big='社長がいない'; small=me.news?'📰 ネタあり　椅子を取るチャンス':'椅子を取るチャンス'; }
-  else if(me.news>0 && !blocked(me)){ cls='go'; big='社長の足を引っ張る'; small=boss.pts>=hushFee(boss)?`もみ消されても ${yen(Math.round(hushFee(boss)*(me.id==='tanaka'?.8:PARAM.grabRate)/10)*10)} もらえる`:'いまなら もみ消せない！'; }
+  else if(me.news>0 && !blocked(me)){ cls='go'; big='社長の足を引っ張る'; small=boss.pts>=hushFee(boss)?`もみ消されても ${yen(Math.round(hushFee(boss)*grabRate(me)/10)*10)} もらえる`:'いまなら もみ消せない！'; }
   else { cls='wait'; big='社長の足を引っ張る'; small=me.news?'いまは動けない':'ネタは回すと貯まる'; }
   setC(ab,cls); setH(ab,`<i style="width:${Math.round(prog*100)}%"></i><b>${big}</b><small>${small}</small>`);
   const y=S.gt<me.yamiUntil, st=S.gt<me.stunUntil; $('#block').style.display=(y||st)?'flex':'none';
@@ -1143,7 +1149,7 @@ const mainLoop = ()=>{
   const now=performance.now(), dt=Math.min(.5,(now-S.last)/1000)*S.speed; S.last=now; S.gt+=dt;
   for(const p of S.players){
     const mul = S.gt<p.regenUntil ? p.regenMul : 1;
-    addMental(p, dt/PARAM.regenSec*mul*regenTempo()*(p.id==='mahoro'?1.3:1));
+    addMental(p, dt/PARAM.regenSec*mul*regenTempo()*(p.id==='mahoro'?TR.mahoroRegen:1));
     if(p===S.bossP){ p.bossSec+=dt; p.score+=dt*scoreMult(); }
     if(p.cpu) cpuThink(p);
   }
