@@ -13,7 +13,7 @@ var GID = { maro:'marokichi', tanaka:'tanakappa' };
 /* 座るもの：【座面を下げる量】は○（太ももが座面に埋まらない）、【ひざ裏のすき間】は○（すねが座面の前に埋まらない）、【ひじ掛けと肩のすき間】は○ */
 var PARAM = { heads:4.6, tilt:.16, href:1.98, turn:.22, topK:1.2, sink:.115, calf:.16, arm:.2 };
 var LIBS = ['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js', 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js', 'lib/look-toon.js', 'lib/chars.js', 'lib/chars-glb.js'];
-var vacHold = null, vacant = false;
+var vacHold = null, vacant = false, RS = null, rgen = 0;
 var T, C, renderer, scene, cam, canvas, libP = null, actors = [], gen = 0, raf = 0, dead = false, W = 0, H = 0;
 
 function script(src){ return new Promise(function(res, rej){ var s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = function(){ rej(new Error(src)); }; document.head.appendChild(s); }); }
@@ -97,6 +97,7 @@ function sit(a, pose, t, floor){
   if (u.skirtUp){ u.skirtUp.rotation.x = (J.lHip.rotation.x+J.rHip.rotation.x)/2; if (u.skirtLow) u.skirtLow.rotation.x = (J.lKn.rotation.x+J.rKn.rotation.x)/2; }
 }
 
+function prop(a, on){ var u = a.g.userData; if (!u.props || !u.props.scythe || a.scy === on) return; a.scy = on; u.setProp('scythe', on); }
 /* ---------- 動き ---------- */
 function K(u, pts){   // 折れ線の補間。pts = [[u, v], ...]
   if (u <= pts[0][0]) return pts[0][1];
@@ -131,7 +132,7 @@ function motion(a, now){
 }
 function frame(ms){
   raf = requestAnimationFrame(frame);
-  if (!renderer || !actors.length || !canvas.offsetParent) return;
+  if (!renderer || !actors.length || !canvas.offsetParent || (RS && RS.on)) return;
   var stage = canvas.parentNode, sr = stage.getBoundingClientRect(), w = Math.round(sr.width), h = Math.round(sr.height); if (!w || !h) return;
   if (w !== W || h !== H){ W = w; H = h; renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); renderer.setSize(w, h, false); cam.right = w; cam.top = h; cam.updateProjectionMatrix(); }
   var now = ms/1000;
@@ -145,7 +146,13 @@ function frame(ms){
       if (rank !== a.rank) a.st0 = now; a.rank = rank; a.dh = dh; a.seat = buildSeat(rank, a.sitH, dh/s, a.fit); a.tilt.add(a.seat);
     }
     var sp = Math.min(1, (now-a.st0)/.28); sp = 1+Math.sin(sp*Math.PI)*.16; a.seat.userData.body.scale.y = 1/sp; a.seat.scale.set(sp, 1, sp);
-    if (a.seat.userData.gem) a.seat.userData.gem.rotation.y = now*1.5;
+    if (a.seat.userData.gem) a.seat.userData.gem.rotation.y = now*(a.glow && now-a.glow < 1.8 ? 9 : 1.5);
+    if (a.glow){   // 就任：玉座の後ろに金色の光が広がって消える
+      var gu = (now-a.glow)/1.8;
+      if (!a.halo){ a.halo = new T.Mesh(new T.CircleGeometry(1, 40), new T.MeshBasicMaterial({ color:0xffe27a, transparent:true, depthWrite:false })); a.tilt.add(a.halo); }
+      if (gu >= 1 || rank !== 6){ a.halo.visible = false; a.glow = 0; }
+      else { a.halo.visible = true; a.halo.position.set(0, a.sitH+.7, -.45); a.halo.scale.setScalar(.4+1.3*(1-Math.pow(1-gu, 3))); a.halo.material.opacity = (gu < .15 ? gu/.15 : 1-(gu-.15)/.85)*.85; }
+    }
     a.hold.rotation.y = (w/2-x)/w*PARAM.turn*2+(PARAM.yaw || 0);   // 少しだけ真ん中を向く
     var an = motion(a, now), cl = a.el.classList, mood = a.av.dataset.mood, t = now+a.seed;
     var pose = an === 'walk' ? 'walk' : an === 'bighop' ? 'wave' : cl.contains('yami') ? 'shy' : cl.contains('stun') ? 'bow' : mood === 'happy' ? 'laugh' : mood === 'shock' ? 'surprise' : 'idle';
@@ -153,6 +160,7 @@ function frame(ms){
     if (an === 'freeze') t = a.ft; else a.ft = t;
     var up = (an === 'fall' && rank === 0) || an === 'blast' || an === 'walk' || an === 'bighop', pt = pose === 'surprise' ? now-a.pt0 : t;   // 吹っ飛ぶ・歩く・大ジャンプは立つ
     if (up) C.pose(a.g, pose, pt); else sit(a, pose, pt, rank === 0);
+    prop(a, up);   // たなかっぱの大鎌：座っている間は背もたれに刺さるのでしまう
     a.g.rotation.y = !up && rank === 0 ? (x < w/2 ? .75 : -.75) : 0; a.g.position.z = !up && rank === 0 ? -.12 : 0; a.g.position.y = an === 'blast' ? (a.u < .56 ? a.sitH : 0) : up && rank > 0 ? a.sitH : 0;   // 歩く・大ジャンプは座面の上に立つ   // ござは横向きに足を投げ出す（足が名札に隠れない）
     var hp = Math.round((a.top+a.g.userData.rig.J.body.position.y)*s); if (Math.abs(hp-a.hp) > 1){ a.hp = hp; f.style.setProperty('--hp', hp+'px'); }   // 頭のてっぺんの高さ（王冠・雨雲を置く）
     var face = pose === 'idle' && (mood === 'tired' || mood === 'yami') ? 'sad' : an === 'fall' || an === 'squash' || an === 'blast' ? 'surprise' : null;
@@ -165,31 +173,86 @@ function frame(ms){
   renderer.render(scene, cam);
 }
 
+/* ---------- 結果画面：別のキャンバスにキャラを並べる ----------
+ * STAGE3D.showcase(canvas, [{ id, el, pose, sit, face }])
+ *   el の下辺の真ん中が足元、el の高さが身長の目安。sit に役職を入れると、その椅子に座る
+ *   el に 'on' クラスが付いたときに、ぽんと出てくる。読めたキャラの el には g3 を付ける
+ */
+function showcase(cv, list){
+  if (dead) return;
+  hideShowcase(); var my = ++rgen;
+  libs().then(function(){
+    if (my !== rgen || !cv.isConnected) return;
+    var r = new T.WebGLRenderer({ canvas:cv, antialias:true, alpha:true }); r.setClearColor(0, 0);
+    var sc = new T.Scene(); sc.add(new T.HemisphereLight(0xffffff, 0xc2ccda, .66)); var l = new T.DirectionalLight(0xfff2de, .55); l.position.set(-6, 13, 9); sc.add(l);
+    var cm = new T.OrthographicCamera(0, 1, 1, 0, .1, 6000); cm.position.z = 3000;
+    RS = { on:true, r:r, sc:sc, cm:cm, cv:cv, W:0, H:0, slots:[] };
+    list.forEach(function(o, i){
+      var id = GID[o.id] || o.id;
+      C.load(id).then(function(ok){
+        if (my !== rgen || !ok) return;
+        var g = C.make(id, PARAM.heads); if (!g.userData.isGLB) return;
+        var hold = new T.Group(), tilt = new T.Group(), mot = new T.Group(); tilt.rotation.x = PARAM.tilt; hold.add(tilt); tilt.add(mot); mot.add(g);
+        var sh = new T.Mesh(new T.CircleGeometry(.42, 24), new T.MeshBasicMaterial({ color:0x0b0920, transparent:true, opacity:.35, depthWrite:false })); sh.rotation.x = -Math.PI/2; sh.position.y = .004; tilt.add(sh);
+        var rg = g.userData.rig, kk = rg.H/1.7; C.pose(g, 'type', 0);
+        var a = { g:g, rank:o.sit == null ? -1 : o.sit, sitH:Math.max(.2, rg.L+rg.J.body.position.y-PARAM.sink*kk), fit:{ th:Math.abs(rg.J.lKn.position.y), sh:+rg.shX || .12, k:kk } };
+        if (o.sit != null){ var seat = buildSeat(o.sit, a.sitH, 0, a.fit); tilt.add(seat); a.seat = seat; }
+        if (o.face) g.userData.setFace(o.face);
+        prop(a, o.sit == null);
+        hold.visible = false; sc.add(hold);
+        RS.slots.push({ o:o, a:a, hold:hold, mot:mot, t0:-1, seed:i*1.3 }); o.el.classList.add('g3');
+      });
+    });
+    var loop = function(ms){
+      if (!RS || RS.r !== r) return;
+      if (!cv.isConnected){ hideShowcase(); return; }
+      requestAnimationFrame(loop);
+      var cr = cv.getBoundingClientRect(), w = Math.round(cr.width), h = Math.round(cr.height); if (!w || !h) return;
+      if (w !== RS.W || h !== RS.H){ RS.W = w; RS.H = h; r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); r.setSize(w, h, false); cm.right = w; cm.top = h; cm.updateProjectionMatrix(); }
+      var now = ms/1000;
+      RS.slots.forEach(function(s){
+        var el = s.o.el, on = el.classList.contains('on') && el.offsetParent; s.hold.visible = !!on; if (!on){ s.t0 = -1; return; }
+        if (s.t0 < 0) s.t0 = now;
+        var er = el.getBoundingClientRect(), fh = er.height, x = er.left-cr.left+er.width/2, y = cr.bottom-er.bottom, k = fh/PARAM.href*(s.o.scale || 1);
+        var u = Math.min(1, (now-s.t0)/.35), pop = u < 1 ? .2+.8*(1-Math.pow(1-u, 3))+Math.sin(u*Math.PI)*.15 : 1;
+        s.hold.position.set(x, y, 0); s.hold.scale.setScalar(k*pop);
+        var t = now+s.seed;
+        if (s.a.rank >= 0) sit(s.a, s.o.pose || 'idle', t, s.a.rank === 0); else C.pose(s.a.g, s.o.pose || 'idle', t);
+      });
+      r.render(sc, cm);
+    };
+    requestAnimationFrame(loop);
+  }).catch(function(){});
+}
+function hideShowcase(){ rgen++; if (RS){ RS.on = false; try{ RS.r.dispose(); RS.r.forceContextLoss(); }catch(e){} RS = null; } }
+
 /* ---------- 出し入れ ---------- */
 function clear(){ actors.forEach(function(a){ if (a.hold) scene.remove(a.hold); a.el.classList.remove('g3'); }); actors = []; }
 function attach(list){
+  hideShowcase();
   if (dead) return;
   var my = ++gen;
   document.getElementById('stage').classList.add('s3d');
-  libs().then(function(){
+  return libs().then(function(){
     if (my !== gen) return; clear();
     if (!vacHold){ vacHold = new T.Group(); var vt = new T.Group(); vt.rotation.x = PARAM.tilt; var vs = buildSeat(6, .46, 0, null); vt.add(vs); vacHold.add(vt); vacHold.userData.gem = vs.userData.gem; vacHold.visible = false; scene.add(vacHold); }
     actors = list.map(function(o, i){ return { id:GID[o.id] || o.id, el:o.el, fig:o.fig, av:o.av, dais:o.el.querySelector('.dais'), me:o.el.classList.contains('me'), rank:-1, dh:0, st0:-9, seat:null, hp:0, g:null, anim:null, pose:'', face:null, seed:i*1.7, pt0:0, ft:0 }; });
-    actors.forEach(function(a){
-      C.load(a.id).then(function(ok){
+    if (!raf) raf = requestAnimationFrame(frame);
+    return Promise.all(actors.map(function(a){
+      return C.load(a.id).then(function(ok){
         if (my !== gen || !ok) return;
         var g = C.make(a.id, PARAM.heads); if (!g.userData.isGLB) return;
         var hold = new T.Group(), tilt = new T.Group(), mot = new T.Group(); tilt.rotation.x = PARAM.tilt; hold.add(tilt); tilt.add(mot); mot.add(g);
         var sh = new T.Mesh(new T.CircleGeometry(.42, 24), new T.MeshBasicMaterial({ color:0x0b0920, transparent:true, opacity:.4, depthWrite:false })); sh.rotation.x = -Math.PI/2; sh.position.y = .004; tilt.add(sh);
         a.top = g.userData.eyeY+g.userData.rig.hr*PARAM.topK; C.pose(g, 'type', 0); var rg = g.userData.rig, kk = rg.H/1.7; a.sitH = Math.max(.2, rg.L+rg.J.body.position.y-PARAM.sink*kk); a.fit = { th:Math.abs(rg.J.lKn.position.y), sh:+rg.shX || .12, k:kk };
         a.g = g; a.hold = hold; a.tilt = tilt; a.mot = mot; scene.add(hold); a.el.classList.add('g3');
-      });
-    });
-    if (!raf) raf = requestAnimationFrame(frame);
-  }).catch(function(){});
+      }).catch(function(){});
+    }));
+  }).catch(function(){});   // 読めなくても止めない（絵のまま遊ぶ）
 }
+function glow(k){ var a = actors[k]; if (a) a.glow = performance.now()/1000; }
 function anim(k, name){ var a = actors[k]; if (a && a.g && DUR[name]) a.anim = { name:name, t0:performance.now()/1000 }; }
-function detach(){ gen++; vacant = false; if (vacHold) vacHold.visible = false; if (scene) clear(); if (renderer && W){ renderer.clear(); } }
+function detach(){ hideShowcase(); gen++; vacant = false; if (vacHold) vacHold.visible = false; if (scene) clear(); if (renderer && W){ renderer.clear(); } }
 
-window.STAGE3D = { vacant:function(v){ vacant = !!v; }, attach:attach, anim:anim, detach:detach, PARAM:PARAM, get actors(){ return actors; }, preload:function(){ if (!dead) libs().catch(function(){}); } };
+window.STAGE3D = { glow:glow, showcase:showcase, hideShowcase:hideShowcase, vacant:function(v){ vacant = !!v; }, attach:attach, anim:anim, detach:detach, PARAM:PARAM, get actors(){ return actors; }, preload:function(ids){ if (dead) return; libs().then(function(){ (ids || []).forEach(function(id){ C.load(GID[id] || id).catch(function(){}); }); }).catch(function(){}); } };
 })();

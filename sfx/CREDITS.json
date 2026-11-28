@@ -1,0 +1,284 @@
+{
+ "note": "効果音は Lumina SFX で書き出したもの。元の録音はすべて CC0（freesound.org）。ゲームの中で使うための書き出しで、素材集として配るものではありません。",
+ "sounds": {
+  "bell": {
+   "credits": [
+    {
+     "title": "mechanism.mp3",
+     "author": "Rhulk",
+     "url": "https://freesound.org/people/Rhulk/sounds/245462/",
+     "license": "CC0-1.0",
+     "verifiedOn": "2026-11-21"
+    },
+    {
+     "title": "Light Switch ON / OFF",
+     "author": "FillSoko",
+     "url": "https://freesound.org/people/FillSoko/sounds/257958/",
+     "license": "CC0-1.0",
+     "verifiedOn": "2026-11-21"
+    }
+   ],
+   "sha256": "bc645d5b5d3cc80e12ec100a5c277dc1783c604c17e33d6cfeadacfdfccc0bf3"
+  },
+  "bet": {
+   "credits": [
+    {
+     "title": "Normal click",
+     "author": "Breviceps",
+     "url": "https://freesound.org/people/Breviceps/sounds/448086/",
+     "license": "CC0-1.0",
+     "verifiedOn": "2026-11-21"
+    }
+   ],
+   "sha256": "75589c8e372425970e862bc6f3efd872466e2cb78adb80f5e81196d39d3693b6"
+  },
+  "charge": {
+   "credits": [],
+   "sha256": "0ea82625c94ae20854a78813da346debef6f28aac93f296ad0387b761d1c6959"
+  },
+  "coin": {
+   "credits": [
+    {
+     "title": "Keyboard Typing 001.wav",
+     "author": "ristooooo1",
+     "url": "https://freesound.org/people/ristooooo1/sounds/539146/",
+     "license": "CC0-1.0",
+     "verifiedOn": "2026-11-21"
+    },
+    {
+     "title": "OBJCoin_coins_drop_on_table_Olympus_LS-P4.wav",
+     "author": "DBS_Sounds",
+     "url": "https://freesound.org/people/DBS_Sounds/sounds/613164/",
+     "license": "CC0-1.0",
+     "verifiedOn": "2026-11-21"
+    }
+   ],
+   "sha256": "937e753196402534d931f2747d0e246af958dab52a5dc4d73e78890d8bf2fda3"
+  },
+  "coins": {
+   "credits": [
+    {
+     "title": "OBJCoin_coins_drop_on_table_Olympus_LS-P4.wav",
+     "author": "DBS_Sounds",
+     "url": "https://freesound.org/people/DBS_Sounds/sounds/613164/",
+     "license": "CC0-1.0",
+     "verifiedOn": "2026-11-21"
+    }
+   ],
+   "sha256": "a112523a3faeaa2222f5f55f1eeee6f3a7b78ca7b4b28c8ef8a6e4b2933f3e9a"
+  },
+  "count": {
+   "credits": [
+    {
+     "title": "Microwave Beeps",
+     "author": "joe_anderson22",
+     "url": "https://freesound.org/people/joe_anderson22/sounds/389214/",
+     "license": "CC0-1.0",
+     "verifiedOn": "2026-11-21"
+    }
+   ],
+   "sha256": "69ebe9b399634cadb9e3591d8754f3b5866e708afbcc87f6b1da4fd468a2be64"
+  },
+  "done": {
+   "credits": [],
+   "sha256": "89eb0364adffdd0d70bd76b78aefcb61a64f5640dfa67b68d52b4b44a9b96737"
+  },
+  "fall": {
+   "credits": [],
+   "sha256": "781bbd6c0364d96c296fdaebcfe6d4cb2b84c98efdc0332bcde62f36aa89938d"
+  },
+  "gase": {
+   "credits": [],
+   "sha256": "125beb5a9c473f3a02863874cf3e59ba34f207b0042a71ced19b4beb15c255f3"
+  },
+  "go": {
+   "credits": [
+    {
+     "title": "Knife Swing 1_3",
+     "author": "Joao_Janz",
+     "url": "https://freesound.org/people/Joao_Janz/sounds/485267/",
+     "license": "CC0-1.0",
+     "verifiedOn": "2026-11-21"
+    },
+    {
+     "title": "Leather",
+     "author": "Vendarro",
+     "url": "https://freesound.org/people/Vendarro/sounds/399540/",
+     "license": "CC0-1.0",
+     "verifiedOn": "2026-11-21"
+    }
+   ],
+   "sha256": "7356fed3b15e3d14d651b8564f3239dfdf68f21461878711d2df24849ed81cd1"
+  },
+  "hit": {
+   "credits": [],
+   "sha256": "8e89d1e7a091b35789a26ddc9bf740327b1a52e4a5f32ffa07840d2c28c26e36"
+  },
+  "hush": {
+   "credits": [
+    {
+     "title": "Keyboard Typing 001.wav",
+     "author": "ristooooo1",
+     "url": "https://freesound.org/people/ristooooo1/sounds/539146/",
+     "license": "CC0-1.0",
+     "verifiedOn": "2026-11-21"
+    },
+    {
+     "title": "OBJCoin_coins_drop_on_table_Olympus_LS-P4.wav",
+     "author": "DBS_Sounds",
+     "url": "https://freesound.org/people/DBS_Sounds/sounds/613164/",
+     "license": "CC0-1.0",
+     "verifiedOn": "2026-11-21"
+    },
+    {
+     "title": "Steel Drawer Open & Close",
+     "author": "The_Isot_is_Back",
+     "url": "https://freesound.org/people/The_Isot_is_Back/sounds/643502/",
+     "license": "CC0-1.0",
+     "verifiedOn": "2026-11-21"
+    }
+   ],
+   "sha256": "71cc8dc6c371c523953d1826db0f37fa2bb44f93873646e60f157718ea26a690"
+  },
+  "implode": {
+   "credits": [],
+   "sha256": "32f1525842f3b2a1719f9ee5b6436c075c087655202589d9c433e0c4029389d5"
+  },
+  "mash": {
+   "credits": [
+    {
+     "title": "Normal click",
+     "author": "Breviceps",
+     "url": "https://freesound.org/people/Breviceps/sounds/448086/",
+     "license": "CC0-1.0",
+     "verifiedOn": "2026-11-21"
+    }
+   ],
+   "sha256": "d874163237fb9e96c799f5ae061cfddacde9d27f8a097fbc5dd7f1369d9fab7c"
+  },
+  "neta": {
+   "credits": [],
+   "sha256": "9236196be605dd570636a1f5e14a376cb77e392b00a53a01d73d331c83847ef6"
+  },
+  "nope": {
+   "credits": [],
+   "sha256": "ed4e05cc4768a364fe269d6fae9fee41cd3c02016ea9eb89c83ba4d53d0f50db"
+  },
+  "pop": {
+   "credits": [],
+   "sha256": "01eab9263a7d74be7c0e0b1bc4ef3d6e28c8d90f3d103247a8039d7f60ef0bef"
+  },
+  "promote": {
+   "credits": [],
+   "sha256": "09cda667370e49ffa227026aaf2097896cdee224f5a67a95e0f3b4317f4782da"
+  },
+  "reach": {
+   "credits": [],
+   "sha256": "557277620caa8442a5d1995279673dd4930dd401e192aad28d2be8920ca12cc8"
+  },
+  "reel-stop": {
+   "credits": [
+    {
+     "title": "SWITCH BUTTON PRESSING.wav",
+     "author": "EricsSoundschmiede",
+     "url": "https://freesound.org/people/EricsSoundschmiede/sounds/457411/",
+     "license": "CC0-1.0",
+     "verifiedOn": "2026-11-21"
+    }
+   ],
+   "sha256": "dfede90bdb255156c2e54067a48d8558ba058a73b1f8cb17211a308eb3fb525c"
+  },
+  "settai": {
+   "credits": [],
+   "sha256": "fc18eadccb038e52b24313272e9fd3fbc17a37a862286283f0aa75305364393d"
+  },
+  "shield": {
+   "credits": [
+    {
+     "title": "Car peels off",
+     "author": "therisingorder",
+     "url": "https://freesound.org/people/therisingorder/sounds/271337/",
+     "license": "CC0-1.0",
+     "verifiedOn": "2026-11-21"
+    },
+    {
+     "title": "Wooden Chest Lid Latches Open.wav",
+     "author": "The_Frisbee_of_Peace",
+     "url": "https://freesound.org/people/The_Frisbee_of_Peace/sounds/573653/",
+     "license": "CC0-1.0",
+     "verifiedOn": "2026-11-21"
+    }
+   ],
+   "sha256": "b61e46dd4a34be22b4deff2a312d2c1046aef44e868f43d849d9ad49aa599ef0"
+  },
+  "skull": {
+   "credits": [],
+   "sha256": "49da4cba97c845f802520be3cf0c77367c4d41515cea3ab036b62b5d21edcec1"
+  },
+  "spin": {
+   "credits": [
+    {
+     "title": "Keyboard Typing 001.wav",
+     "author": "ristooooo1",
+     "url": "https://freesound.org/people/ristooooo1/sounds/539146/",
+     "license": "CC0-1.0",
+     "verifiedOn": "2026-11-21"
+    },
+    {
+     "title": "Steel Drawer Open & Close",
+     "author": "The_Isot_is_Back",
+     "url": "https://freesound.org/people/The_Isot_is_Back/sounds/643502/",
+     "license": "CC0-1.0",
+     "verifiedOn": "2026-11-21"
+    }
+   ],
+   "sha256": "3da35ae4c12067887263e7c0407d7e9e268ca0cb1cd697a62626a3d53bd65d57"
+  },
+  "stamp": {
+   "credits": [
+    {
+     "title": "buchklapp",
+     "author": "opriema",
+     "url": "https://freesound.org/people/opriema/sounds/749741/",
+     "license": "CC0-1.0",
+     "verifiedOn": "2026-11-21"
+    },
+    {
+     "title": "Light Switch ON / OFF",
+     "author": "FillSoko",
+     "url": "https://freesound.org/people/FillSoko/sounds/257958/",
+     "license": "CC0-1.0",
+     "verifiedOn": "2026-11-21"
+    },
+    {
+     "title": "Page Flip",
+     "author": "qubodup",
+     "url": "https://freesound.org/people/qubodup/sounds/442858/",
+     "license": "CC0-1.0",
+     "verifiedOn": "2026-11-21"
+    }
+   ],
+   "sha256": "7bbc534271f422ce60b269a88038e65108700409d74196812f1952d2c98b28f3"
+  },
+  "ui-click": {
+   "credits": [
+    {
+     "title": "Light Switch ON / OFF",
+     "author": "FillSoko",
+     "url": "https://freesound.org/people/FillSoko/sounds/257958/",
+     "license": "CC0-1.0",
+     "verifiedOn": "2026-11-21"
+    }
+   ],
+   "sha256": "34f5b4ab790e1b0d6b15b1800816413fd8107e008bde7064670824e16054ef40"
+  },
+  "ui-tap": {
+   "credits": [],
+   "sha256": "7d672ed02807202334f488f18f519d1e06d7d790d607aece27bceb6a44e0e261"
+  },
+  "win": {
+   "credits": [],
+   "sha256": "ffc4fdd6d68facb3f52e42065960cd5b5334fdd307693a6da445ffca3c3db55c"
+  }
+ }
+}
