@@ -593,6 +593,14 @@ const RANKS = [
 ];
 const BOSS = 6;
 const Q = new URLSearchParams(location.search);
+// 遊ばれた数を数える（GoatCounter）。公開ページで普通に開いたときだけ。確認用の URL や Artifact では送らない
+const GC = location.hostname==='ullrullrullrullrullrullr.github.io' && !['auto','dur','go','final','tp','nw','no3d'].some(k=>Q.has(k));
+if(GC){ const s=document.createElement('script'); s.async=true; s.src='https://gc.zgo.at/count.js'; s.dataset.goatcounter='https://mahoron.goatcounter.com/count'; document.head.appendChild(s); }
+function gcount(path, title){
+  if(!GC) return;
+  const send=()=>{ const g=window.goatcounter; if(g&&g.count){ g.count({path, title:title||path, event:true}); return true; } };
+  if(!send()) setTimeout(send, 4000);
+}
 
 const CH = {
   kunchi: { n:'くんち', s:'くん', c:'#8e9cc4', win:'社長の器、見せちゃったかな', tn:'社長の器', td:'社長の椅子に 600万で座れる（ふつうは800万）。社長のあいだ、口止め料が半額' },
@@ -694,7 +702,7 @@ $('#l10').onclick = () => hostStart(300);
 $('#gofinal').onclick = () => startFinal();
 /* 確認用：ラスト15秒から始める。社長が1人いて、自分はネタを1つ持っている */
 function startFinal(){
-  start(300);
+  S.noCount=true; start(300);
   S.gt = PARAM.gameSec - 15; S.lastOn=true; seenTips.add('start'); $('#tipbox').classList.remove('show');
   S.players.forEach((p,k)=>{ p.pts = k===1 ? 1600 : 300+k*150; p.score = [40,95,60,20][k]||0; p.mental=p.mMax; });
   S.me.news=1; updateRanks(); ui(); S.again=startFinal;
@@ -877,6 +885,8 @@ function start(realSec, cfg){
     rank:0, base:0, maxRank:0, terms:0, bossSec:0, news:0, titles:[], c:{yami:0,max:0,sushi:0,skull:0,jack:0,exposed:0,expose:0}, best:null, worst:null,
     yamiUntil:-1, stunUntil:-1, regenMul:1, regenUntil:-1, busy:false, nextAct:rnd(2,6), free:false, shield:false, hushN:0, hushing:false, mood:'normal', moodUntil:0 }));
   S.me = S.players[seat];
+  S.gcMode = S.noCount ? '' : (cfg ? 'multi' : 'solo'); S.noCount=false;
+  if(S.gcMode) gcount(`start/${S.gcMode}`, `試合開始（${S.gcMode==='solo'?'ひとり':'みんな'}・${Math.round(realSec/60)}分）`);
   S.players.forEach(p=>{ if(p.id==='mahoro'){ p.mMax=TR.mahoroMax; p.mental=TR.mahoroMax; } });
   makeDeck(S.players.map(p=>p.id));
   $('#title').style.display='none'; $('#game').style.display='flex'; $('#result').style.display='none';
@@ -1375,6 +1385,7 @@ function awards(ps){
 async function showResult(){
   const rk=S.players.slice().sort((a,b)=>b.score-a.score||b.pts-a.pts), w=rk[0], win=w===S.me, sc=p=>Math.floor(p.score/S.speed), auto=!!Q.get('auto');
   AUD.bgm(null);
+  if(S.gcMode) gcount(`finish/${S.gcMode}`, `最後まで遊んだ（${S.gcMode==='solo'?'ひとり':'みんな'}）`);
   { const c=$('#cd'); c.className='end'; c.innerHTML='終了！'; $('#stage').classList.remove('final'); if(!auto){ sfx('bell'); beep(1760,.5,'triangle',.1); beep(880,.7,'sawtooth',.06); } }
   if(!auto) await sleep(1500);
   $('#cd').innerHTML='';
@@ -1394,7 +1405,7 @@ async function showResult(){
   R.className='p1'; R.style.display='block';
   const cols=[...R.querySelectorAll('.rc2')], figs=cols.map(c=>c.querySelector('.rfig'));
   if(window.STAGE3D && !auto && !Q.get('no3d')) STAGE3D.showcase($('#rgl'), [{ id:w.id, el:$('#rwfig'), sit:BOSS, pose:'idle', face:'laugh' }, ...rk.map((p,i)=>({ id:p.id, el:figs[i], pose:POSE[i], scale:1.08, face:i===0?'laugh':i===3?'sad':null }))]);
-  if($('#again')) $('#again').onclick=()=>{ sfx('ui-click'); S.again(); };
+  if($('#again')) $('#again').onclick=()=>{ sfx('ui-click'); if(S.gcMode) gcount('again', 'もう一回'); S.again(); };
   $('#home').onclick=()=>{ if(window.STAGE3D) STAGE3D.hideShowcase(); AUD.bgm('title'); R.style.display='none'; $('#game').style.display='none'; $('#title').style.display='block'; drawTitle(); drawLobby(); };
   $('#rmore').onclick=()=>{ sfx('ui-tap'); $('#rlife').hidden=false; };
   $('#rlclose').onclick=()=>{ sfx('ui-tap'); $('#rlife').hidden=true; };
